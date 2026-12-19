@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Pagamento simulado — AUDAX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .gw { max-width: 460px; margin: 12vh auto; padding: 0 5vw; }
+    .gw .caixa { background: var(--panel); border: 1px solid var(--line); padding: 28px; display: grid; gap: 14px; }
+    .gw h1 { font-size: 26px; font-weight: 900; text-transform: uppercase; }
+    .gw .valor { font-size: 34px; font-weight: 900; }
+    .gw .acoes { display: grid; gap: 10px; margin-top: 8px; }
+    .gw .nota { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <!-- Esta página faz o papel do Mercado Pago / Stripe no modo demonstração. -->
+  <main class="gw">
+    <div class="caixa">
+      <p class="mono muted">Gateway simulado</p>
+      <h1 id="titulo">Pedido</h1>
+      <div class="valor" id="valor">—</div>
+      <p class="nota">Este é um ambiente de demonstração. Nenhum cartão é pedido e nenhum valor é cobrado.
+        Escolha o resultado do pagamento para ver como a loja reage.</p>
+      <div class="acoes">
+        <button class="btn btn-block" id="aprovar">Aprovar pagamento</button>
+        <button class="btn btn-ghost btn-block" id="recusar">Recusar pagamento</button>
+      </div>
+      <p class="erro-geral" id="erro" role="alert"></p>
+    </div>
+  </main>
+
+  <script>
+    const id = new URLSearchParams(location.search).get('pedido')?.replace(/\D/g, '');
+    const $ = s => document.querySelector(s);
+    const money = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    async function carregar() {
+      const r = await fetch(`/api/demo/orders/${id}`);
+      if (!r.ok) { $('#erro').textContent = 'Pedido não encontrado.'; $('.acoes').remove(); return; }
+      const o = await r.json();
+      $('#titulo').textContent = `Pedido #${o.id}`;
+      $('#valor').textContent = money(o.total_cents);
+      if (o.status !== 'pending') { $('#erro').textContent = `Este pedido já está como "${o.status}".`; $('.acoes').remove(); }
+    }
+
+    async function pagar(approve) {
+      document.querySelectorAll('.acoes button').forEach(b => b.disabled = true);
+      const r = await fetch(`/api/demo/orders/${id}/pay`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ approve })
+      });
+      if (!r.ok) { $('#erro').textContent = (await r.json()).error || 'Erro.'; return; }
+      location.href = approve ? `/sucesso.html?pedido=${id}` : `/cancelado.html?pedido=${id}`;
+    }
+
+    $('#aprovar').onclick = () => pagar(true);
+    $('#recusar').onclick = () => pagar(false);
+    carregar();
+  </script>
+</body>
+</html>

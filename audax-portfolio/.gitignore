@@ -1,0 +1,5 @@
+node_modules/
+.env
+audax.db
+audax.db-wal
+audax.db-shm

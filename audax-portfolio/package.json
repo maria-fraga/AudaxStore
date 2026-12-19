@@ -1,0 +1,20 @@
+{
+  "name": "audax-loja",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "stripe": "^16.0.0"
+  },
+  "description": "Loja virtual de streetwear com Node.js, Express e SQLite: checkout com validação, Mercado Pago, Stripe, webhooks e painel de pedidos.",
+  "license": "MIT"
+}

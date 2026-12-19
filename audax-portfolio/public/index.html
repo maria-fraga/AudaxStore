@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUDAX Streetwear</title>
+  <meta name="description" content="AUDAX Streetwear — peças pesadas, corte largo e atitude.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ícone do globo, reaproveitado no logo e no selo -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="globo" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <circle cx="12" cy="12" r="10.5"/>
+      <ellipse cx="12" cy="12" rx="4.5" ry="10.5"/>
+      <path d="M1.5 12h21M3.2 7h17.6M3.2 17h17.6"/>
+    </symbol>
+  </svg>
+
+  <div class="aviso" id="aviso">Frete grátis acima de R$ 299 · Pix, cartão ou boleto · Troca em até 7 dias</div>
+
+  <header class="topo">
+    <a class="logo" href="/">
+      <svg aria-hidden="true"><use href="#globo" stroke-width="1.6"/></svg>
+      AUDAX
+    </a>
+    <nav>
+      <a href="#colecao">Loja</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+    <div class="topo-dir">
+      <button id="openCart" class="cart-btn">Carrinho (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="mono kicker">Coleção 01 — Selo</p>
+      <h1>Audax<br>Street<br>Wear</h1>
+      <p class="lead">Peças pesadas, corte largo e atitude. Feitas para quem não pede licença.</p>
+      <a class="btn" href="#colecao">Ver coleção</a>
+    </div>
+
+    <!-- selo animado da marca (vídeo). O poster aparece até o vídeo carregar. -->
+    <video class="selo selo-video" id="seloVideo" autoplay muted loop playsinline preload="auto"
+           poster="media/selo-poster.jpg" aria-label="Selo AUDAX Streetwear animado">
+      <source src="media/selo.webm" type="video/webm">
+      <source src="media/selo.mp4" type="video/mp4">
+    </video>
+  </section>
+
+  <main class="catalogo" id="colecao">
+    <p class="mono secao-label">Catálogo</p>
+    <div class="filtros" id="filtros"></div>
+    <div id="grid" class="grid"><p class="muted">Carregando produtos…</p></div>
+  </main>
+
+  <section id="sobre" class="sobre">
+    <h2>Compra segura</h2>
+    <ul>
+      <li>Pagamento processado pelo Stripe ou Mercado Pago. Seus dados de cartão nunca passam pelo nosso site.</li>
+      <li id="liFrete">Frete grátis acima de R$ 299.</li>
+      <li>Troca ou devolução em até 7 dias após o recebimento.</li>
+    </ul>
+    <p class="muted nota">Edite aqui: razão social, CNPJ, endereço, política de troca e canais de atendimento da loja.</p>
+  </section>
+
+  <footer class="rodape">© 2026 AUDAX Streetwear — Todos os direitos reservados</footer>
+
+  <div id="overlay"></div>
+  <aside id="cartDrawer" aria-label="Carrinho">
+    <header><h3>Seu carrinho</h3><button id="closeCart" aria-label="Fechar">✕</button></header>
+    <div id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="linha"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
+      <small id="freteNota">Frete calculado no checkout.</small>
+      <a id="irCheckout" class="btn btn-block" href="/checkout.html">Finalizar compra</a>
+    </div>
+  </aside>
+  <div id="toast"></div>
+  <script>
+    // Quem configurou o sistema para "reduzir movimento" vê só a imagem parada
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const v = document.getElementById('seloVideo');
+      v.removeAttribute('autoplay'); v.pause();
+    }
+  </script>
+  <script src="app.js" defer></script>
+</body>
+</html>

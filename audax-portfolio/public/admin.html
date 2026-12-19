@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>AUDAX — Pedidos</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .adm { max-width: 960px; margin: 0 auto; padding: 40px 5vw 80px; }
+  .adm h1 { font-size: 32px; font-weight: 900; text-transform: uppercase; margin-bottom: 18px; }
+  .adm input, .adm select, .adm button { padding: 11px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 0; }
+  .adm button { cursor: pointer; font-weight: 700; }
+  .adm button:hover { border-color: var(--fg); }
+  .barra { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .order { background: var(--panel); border: 1px solid var(--line); padding: 18px; margin: 16px 0; display: grid; gap: 10px; }
+  .order h3 { font-size: 17px; }
+  .tag { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; padding: 3px 8px; border: 1px solid var(--line); margin-left: 6px; }
+  .tag.paid { color: var(--ok); border-color: var(--ok); }
+  .tag.failed { color: var(--danger); border-color: var(--danger); }
+  .cliente { background: #0d0d10; border: 1px solid var(--line); padding: 12px; font-size: 14px; line-height: 1.6; }
+  .drop { background: #1c1810; border: 1px solid #4a3d1a; padding: 8px 10px; margin-top: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="adm">
+  <h1>Pedidos</h1>
+  <div class="barra">
+    <input id="token" type="password" placeholder="ADMIN_TOKEN" size="34" autocomplete="off">
+    <button id="load">Carregar pedidos</button>
+  </div>
+  <p id="msg" class="muted"></p>
+  <div id="list"></div>
+</div>
+
+<script>
+const money = c => (Number(c || 0) / 100).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const STATUS = {
+  paid_pending_supplier: 'Pago — pedir ao fornecedor',
+  paid_separating: 'Pago — separando',
+  shipped: 'Enviado',
+  delivered: 'Entregue',
+  cancelled: 'Cancelado'
+};
+
+async function api(path, opts = {}) {
+  return fetch(path, { ...opts, headers: { 'Content-Type':'application/json', 'x-admin-token': document.getElementById('token').value } });
+}
+
+function fmtCPF(c) { return String(c||'').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'); }
+
+async function load() {
+  const r = await api('/api/admin/orders');
+  const msg = document.getElementById('msg');
+  if (!r.ok) { msg.textContent = 'Token inválido ou ADMIN_TOKEN não configurado no .env.'; return; }
+  const orders = await r.json();
+  msg.textContent = `${orders.length} pedido(s).`;
+
+  document.getElementById('list').innerHTML = orders.map(o => {
+    const pago = o.status === 'paid';
+    const endereco = o.ship_street
+      ? `${esc(o.ship_street)}, ${esc(o.ship_number)}${o.ship_complement ? ' — ' + esc(o.ship_complement) : ''}<br>
+         ${esc(o.ship_neighborhood)} · ${esc(o.ship_city)}/${esc(o.ship_state)} · CEP ${esc(o.ship_cep)}`
+      : '<span class="muted">sem endereço (pedido antigo)</span>';
+    const opcoes = Object.entries(STATUS).map(([k, v]) =>
+      `<option value="${k}" ${o.fulfillment_status === k ? 'selected' : ''}>${v}</option>`).join('');
+
+    return `
+    <div class="order">
+      <h3>Pedido #${o.id}
+        <span class="tag ${esc(o.status)}">${esc(o.status)}</span>
+        <span class="tag">${esc(o.provider || '-')}</span></h3>
+      <div class="muted">${esc(o.created_at)} · Total ${money(o.total_cents)} (frete ${money(o.shipping_cents)})</div>
+
+      <div class="cliente">
+        <strong>${esc(o.customer_name || '—')}</strong> · ${esc(o.customer_email || '')} · ${esc(o.customer_phone || '')}<br>
+        CPF ${esc(fmtCPF(o.customer_cpf))}<br>${endereco}
+      </div>
+
+      <div>${o.items.map(i => `
+        <div>• ${esc(i.product_id)} (${esc(i.size)}) x${i.quantity} — ${money(i.unit_price_cents * i.quantity)}
+          ${i.is_dropship ? `<div class="drop"><b>DROPSHIP</b> — fornecedor: ${esc(i.supplier_name)} · SKU: ${esc(i.supplier_sku)} · custo: ${money(i.supplier_cost_cents)}</div>` : ''}
+        </div>`).join('')}</div>
+
+      <div class="barra">
+        <select id="st-${o.id}">${opcoes}</select>
+        <input id="track-${o.id}" placeholder="Código de rastreio" value="${esc(o.tracking_code || '')}">
+        <button onclick="save(${o.id})">Salvar</button>
+        ${pago ? '' : `<button onclick="markPaid(${o.id})">Marcar como pago (manual)</button>`}
+      </div>
+    </div>`;
+  }).join('') || '<p class="muted">Nenhum pedido ainda.</p>';
+}
+
+async function markPaid(id) {
+  if (!confirm(`Marcar o pedido #${id} como PAGO? Isso baixa o estoque.`)) return;
+  await api(`/api/admin/orders/${id}/mark-paid`, { method:'POST', body:'{}' });
+  load();
+}
+async function save(id) {
+  await api(`/api/admin/orders/${id}/fulfillment`, {
+    method:'PATCH',
+    body: JSON.stringify({
+      fulfillment_status: document.getElementById('st-' + id).value,
+      tracking_code: document.getElementById('track-' + id).value
+    })
+  });
+  load();
+}
+document.getElementById('load').onclick = load;
+</script>
+</body>
+</html>

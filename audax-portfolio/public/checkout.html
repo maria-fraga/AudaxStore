@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finalizar compra — AUDAX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="globo" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <circle cx="12" cy="12" r="10.5"/><ellipse cx="12" cy="12" rx="4.5" ry="10.5"/><path d="M1.5 12h21M3.2 7h17.6M3.2 17h17.6"/>
+    </symbol>
+  </svg>
+
+  <header class="topo">
+    <a class="logo" href="/"><svg aria-hidden="true"><use href="#globo" stroke-width="1.6"/></svg>AUDAX</a>
+    <span></span>
+    <div class="topo-dir"><a class="link-mini" href="/">← Voltar à loja</a></div>
+  </header>
+
+  <div class="checkout-wrap">
+    <form id="form" novalidate autocomplete="on">
+      <h1>Finalizar compra</h1>
+      <p class="muted">Preencha os dados de entrega. O pagamento é feito na próxima etapa, em ambiente seguro.</p>
+
+      <h2>Seus dados</h2>
+      <div class="campos">
+        <div class="campo c4" data-campo="name"><label for="name">Nome completo</label>
+          <input id="name" name="name" autocomplete="name" required><span class="msg"></span></div>
+        <div class="campo c2" data-campo="email"><label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" required><span class="msg"></span></div>
+        <div class="campo c2" data-campo="phone"><label for="phone">Celular (com DDD)</label>
+          <input id="phone" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="(11) 91234-5678" required><span class="msg"></span></div>
+        <div class="campo c3" data-campo="cpf"><label for="cpf">CPF</label>
+          <input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" required><span class="msg"></span></div>
+      </div>
+
+      <h2>Endereço de entrega</h2>
+      <div class="campos">
+        <div class="campo c3" data-campo="cep"><label for="cep">CEP</label>
+          <input id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required><span class="msg"></span></div>
+        <div class="campo c4" data-campo="street"><label for="street">Rua / Avenida</label>
+          <input id="street" name="street" autocomplete="address-line1" required><span class="msg"></span></div>
+        <div class="campo c3" data-campo="number"><label for="number">Número</label>
+          <input id="number" name="number" required><span class="msg"></span></div>
+        <div class="campo c4" data-campo="complement"><label for="complement">Complemento (opcional)</label>
+          <input id="complement" name="complement" autocomplete="address-line2"><span class="msg"></span></div>
+        <div class="campo c3" data-campo="neighborhood"><label for="neighborhood">Bairro</label>
+          <input id="neighborhood" name="neighborhood" required><span class="msg"></span></div>
+        <div class="campo c3" data-campo="city"><label for="city">Cidade</label>
+          <input id="city" name="city" autocomplete="address-level2" required><span class="msg"></span></div>
+        <div class="campo c3" data-campo="state"><label for="state">Estado (UF)</label>
+          <input id="state" name="state" maxlength="2" autocomplete="address-level1" placeholder="SP" required><span class="msg"></span></div>
+      </div>
+
+      <h2>Pagamento</h2>
+      <div class="pagamentos" id="pagamentos">
+        <label class="pag" id="pagMP">
+          <input type="radio" name="method" value="mercadopago" checked>
+          <div><strong>Pix, boleto ou cartão — Mercado Pago</strong><span>Você finaliza o pagamento no site do Mercado Pago.</span></div>
+        </label>
+        <label class="pag" id="pagStripe">
+          <input type="radio" name="method" value="stripe">
+          <div><strong>Cartão de crédito — Stripe</strong><span>Você finaliza o pagamento no site do Stripe.</span></div>
+        </label>
+      </div>
+
+      <p class="erro-geral" id="erroGeral" role="alert"></p>
+      <button class="btn btn-block" id="pagar" type="submit">Ir para o pagamento</button>
+      <p class="lgpd">Usamos seus dados apenas para processar e entregar o pedido (LGPD). Seus dados de cartão são digitados direto no Mercado Pago ou Stripe e nunca passam pelo nosso servidor.</p>
+    </form>
+
+    <aside class="resumo">
+      <h2>Resumo do pedido</h2>
+      <div id="resumoItens"></div>
+      <div class="linha"><span>Subtotal</span><span id="rSub">—</span></div>
+      <div class="linha"><span>Frete</span><span id="rFrete">—</span></div>
+      <div class="linha total"><span>Total</span><span id="rTotal">—</span></div>
+    </aside>
+  </div>
+
+  <script src="checkout.js" defer></script>
+</body>
+</html>

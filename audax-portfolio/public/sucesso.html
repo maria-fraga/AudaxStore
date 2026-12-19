@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedido recebido — AUDAX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="status">
+    <svg class="selo-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5"/><ellipse cx="12" cy="12" rx="4.5" ry="10.5"/><path d="M1.5 12h21M3.2 7h17.6M3.2 17h17.6"/>
+    </svg>
+    <p class="mono muted" id="numero" style="margin-top:22px"></p>
+    <h1 id="titulo">Pedido recebido</h1>
+    <p id="texto">Obrigado pela compra! Assim que o pagamento for confirmado, vamos separar o seu pedido e entrar em contato pelo e-mail e celular informados.</p>
+    <a class="btn" href="/">Voltar à loja</a>
+  </main>
+  <script>
+    // o carrinho já virou pedido: limpa
+    localStorage.removeItem('audax_cart');
+    const q = new URLSearchParams(location.search);
+    const n = (q.get('pedido') || '').replace(/\D/g, '');
+    if (n) document.getElementById('numero').textContent = 'Pedido #' + n;
+    if (q.get('pendente')) {
+      document.getElementById('titulo').textContent = 'Aguardando pagamento';
+      document.getElementById('texto').textContent =
+        'Seu pedido foi registrado. Se você gerou um Pix ou boleto, ele será confirmado automaticamente assim que o pagamento cair.';
+    }
+  </script>
+</body>
+</html>
